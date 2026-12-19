@@ -103,29 +103,26 @@ static void find_path(int start, int target) {
     printf("\n");
 }
 
-/* DFS: list connected groups with a stack. */
+/* DFS: list connected groups and show each friendship DFS follows. */
 static void print_groups(void) {
     int visited[MAX_USERS] = {0};
     int group = 1;
-    printf("Connected groups:\n");
+    printf("Connected groups (DFS):\n");
     for (int i = 0; i < user_count; i++) {
-        if (!visited[i]) {
-            printf("  Group %d:", group++);
-            int stack[MAX_USERS], top = 0;
-            stack[top++] = i;
-            visited[i] = 1;
-            while (top > 0) {
-                int u = stack[--top];
-                printf(" %s", users[u]);
-                for (int j = 0; j < degree[u]; j++) {
-                    int v = adj[u][j];
-                    if (!visited[v]) {
-                        visited[v] = 1;
-                        stack[top++] = v;
-                    }
-                }
+        if (visited[i]) continue;
+        int stack[MAX_USERS], top = 0;
+        stack[top++] = i;
+        visited[i] = 1;
+        printf("  Group %d (start %s):\n", group++, users[i]);
+        while (top > 0) {
+            int u = stack[--top];
+            for (int j = 0; j < degree[u]; j++) {
+                int v = adj[u][j];
+                if (visited[v]) continue;
+                visited[v] = 1;
+                printf("    %s -> %s\n", users[u], users[v]);
+                stack[top++] = v;
             }
-            printf("\n");
         }
     }
 }

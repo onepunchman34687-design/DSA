@@ -83,6 +83,40 @@ export default function App() {
     }
     return null;
   };
+  const dfsChains = group => {
+    const inGroup = new Set(group);
+    const adj = new Map(group.map(id => [id, []]));
+    edges.forEach(e => {
+      if (!inGroup.has(e.from) || !inGroup.has(e.to)) return;
+      adj.get(e.from).push(e.to);
+      adj.get(e.to).push(e.from);
+    });
+    const visited = new Set();
+    const chains = [];
+    group.forEach(root => {
+      if (visited.has(root)) return;
+      visited.add(root);
+      const children = new Map(group.map(id => [id, []]));
+      const stack = [root];
+      while (stack.length) {
+        const u = stack.pop();
+        for (const v of adj.get(u) || []) {
+          if (visited.has(v)) continue;
+          visited.add(v);
+          children.get(u).push(v);
+          stack.push(v);
+        }
+      }
+      const walk = (id, chain) => {
+        const next = [...chain, id];
+        const kids = children.get(id);
+        if (!kids.length) { chains.push(next); return; }
+        kids.forEach(kid => walk(kid, next));
+      };
+      walk(root, []);
+    });
+    return chains;
+  };
   const changeHops = delta => {
     setHops(h => Math.min(1000, Math.max(0, Number(h || 0) + delta)));
     setReachable(null);
@@ -159,7 +193,7 @@ export default function App() {
       {exploreMode === 'friends' && <div className="explore-result explore-card"><h3>Direct friends of {userName(selected)}</h3><button className="explore-action" onClick={showFriends}>Show friends</button>{friends?.length>0&&<ul className="explore-list">{friends.map(f=><li key={f.id}>{f.name}</li>)}</ul>}{friends?.length===0&&<p className="explore-empty">No direct friends yet.</p>}</div>}
       {exploreMode === 'bfs' && <div className="explore-result explore-card"><h3>People within a number of friendships</h3><label className="explore-label">Maximum steps<span className="step-control"><button type="button" className="step-btn" onClick={()=>changeHops(-5)} aria-label="Decrease maximum steps by 5">&minus;5</button><input type="number" min="0" max="1000" value={hops} onChange={e=>{setHops(e.target.value);setReachable(null);}}/><button type="button" className="step-btn" onClick={()=>changeHops(5)} aria-label="Increase maximum steps by 5">+5</button></span></label><button className="explore-action" onClick={showReachable}>Find people</button>{reachable?.length>0&&<><p className="explore-caption">Reachable from {userName(selected)} within {hops} steps:</p><ul className="explore-list path-list">{reachable.map(u=>{const path=findPath(selected,u.id);const chain=path?path.map(userName):[];return <li key={u.id}><span className="path-name">{u.name}</span><span className="path-steps">{u.distance} step{u.distance===1?'':'s'}</span>{chain.length>0&&<span className="path-chain">{chain.join(' → ')}</span>}</li>;})}</ul></>}{reachable?.length===0&&<p className="explore-empty">No other people found within {hops} steps.</p>}</div>}
       {exploreMode === 'connected' && <div className="explore-result explore-card"><h3>Can two people reach each other?</h3><label className="explore-label">Other person<select value={other} onChange={e=>setOther(e.target.value)}><option value="">Choose a person</option>{users.filter(u=>String(u.id)!==selected).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="explore-action" disabled={!other} onClick={checkConnection}>Check</button>{connection&&<p className={connection.connected?'connected':'disconnected'}>{connection.connected?`${userName(selected)} and ${userName(other)} are connected.`:'There is no connection between these people.'}</p>}</div>}
-      {exploreMode === 'dfs' && <div className="explore-result explore-card"><h3>Connected groups</h3><button className="explore-action" onClick={()=>setDfsShown(true)}>Show groups</button>{dfsShown&&<ol className="explore-list">{groups.map((group,i)=><li key={i}>{group.map((id,j)=><span key={id}>{j>0&&<span className="group-arrow" aria-hidden="true"> → </span>}{userName(id)}</span>)}</li>)}</ol>}</div>}
+      {exploreMode === 'dfs' && <div className="explore-result explore-card"><h3>Connected groups</h3><button className="explore-action" onClick={()=>setDfsShown(true)}>Show groups</button>{dfsShown&&<div className="explore-list dfs-groups">{groups.map((group,i)=><ul key={i} className="dfs-group">{dfsChains(group).map((chain,ci)=><li key={ci} className="dfs-chain">{chain.map((id,j)=><span key={id}>{j>0&&<span className="group-arrow" aria-hidden="true"> → </span>}{userName(id)}</span>)}</li>)}</ul>)}</div>}</div>}
     </section>}
 
     <footer>FriendSpace</footer>

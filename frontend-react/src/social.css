@@ -541,6 +541,23 @@ html {
 .social-app .explore-list li::marker {
   color: var(--fp-accent);
 }
+.social-app .dfs-groups {
+  list-style: none;
+  margin-left: 0;
+  display: grid;
+  gap: 4px;
+}
+.social-app .dfs-group {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+}
+.social-app .dfs-group + .dfs-group {
+  margin-top: 6px;
+}
+.social-app .dfs-chain {
+  line-height: 1.8;
+}
 .social-app .group-arrow {
   color: var(--fp-accent);
   font-weight: 600;
