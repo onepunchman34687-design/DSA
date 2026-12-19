@@ -1,5 +1,9 @@
 backend/lifeline
 backend/lifeline.exe
+backend/lifeline-social.exe
+backend/social-check.exe
+backend/friendspace
+backend/friendspace.exe
 backend/run_routing
 backend/run_evac
 backend/run_dispatch

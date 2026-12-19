@@ -1198,6 +1198,75 @@ select option {
   }
 }
 
+/* ---------- Explore your network (improved) ---------- */
+.explore-panel { gap: 12px; padding: 18px; background: var(--panel-elevated); border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+.explore-start-row { margin: 6px 0; display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; }
+.explore-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; }
+.explore-divider { height: 1px; background: var(--line); margin: 6px 0; }
+.explore-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; justify-content: flex-start; }
+.explore-btn {
+  border: 1px solid var(--line-light);
+  color: var(--ink);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+  box-sizing: border-box;
+  min-width: 140px;
+}
+.explore-btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: #1e3044;
+  transform: translateY(-1px);
+}
+.explore-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+.explore-btn:disabled { opacity: .45; cursor: not-allowed; }
+.explore-card {
+  background: var(--panel-elevated);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 6px;
+  display: grid;
+  gap: 8px;
+}
+.explore-card h3 { font-size: 14px; margin-bottom: 4px; color: var(--ink-bright); }
+.explore-action {
+  border: 1px solid var(--line-light);
+  color: var(--ink);
+  background: var(--card);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.explore-action:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: #1e3044;
+}
+.explore-action:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+.explore-action:disabled { opacity: .45; cursor: not-allowed; }
+.explore-list { margin: 4px 0 0 18px; color: var(--ink); font-size: 13px; line-height: 1.8; }
+.explore-list li { margin-bottom: 3px; }
+.explore-empty { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.explore-caption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+
 /* ---------- Responsive Mobile Console Layout ---------- */
 @media (max-width: 760px) {
   body {

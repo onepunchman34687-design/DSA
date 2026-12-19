@@ -28,20 +28,11 @@ export const apiPost = (path, body) =>
 
 export const api = {
   health: () => apiGet('/api/health'),
-  city: () => apiGet('/api/city'),
-  route: (from, to, algo) =>
-    apiGet(`/api/route?from=${from}&to=${to}&algo=${algo}`),
-  suggest: (q) => apiGet(`/api/suggest?q=${encodeURIComponent(q)}`),
-  disaster: () => apiGet('/api/disaster'),
-  triggerDisaster: (epicenter, severity) =>
-    apiPost('/api/disaster', { epicenter, type: 'flood', severity }),
-  reset: () => apiPost('/api/reset', {}),
-  evacuation: () => apiGet('/api/evacuation'),
-  dispatch: (body) => apiPost('/api/dispatch', body ?? {}),
-  supply: (capacity) => apiPost('/api/supply', { capacity }),
-  history: (limit = 8) => apiGet(`/api/history?limit=${limit}`),
-  resilience: () => apiGet('/api/resilience'),
-  mst: () => apiGet('/api/mst'),
-  compare: (from, to) => apiGet(`/api/compare?from=${from}&to=${to}`),
-  cityStats: () => apiGet('/api/citystats'),
+  social: () => apiGet('/api/social'),
+  addUser: (name) => apiPost('/api/social/users', { name }),
+  addFriendship: (user1, user2) => apiPost('/api/social/friendships', { user1, user2 }),
+  friends: (id) => apiGet(`/api/social/users/${id}/friends`),
+  within: (id, hops) => apiGet(`/api/social/users/${id}/within/${hops}`),
+  connected: (a, b) => apiGet(`/api/social/users/${a}/connected/${b}`),
+  groups: () => apiGet('/api/social/groups'),
 };

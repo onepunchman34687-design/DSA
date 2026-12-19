@@ -1,281 +1,167 @@
-// App.jsx — all shared state lives here; panels are presentational.
-// Data flow: user action -> api call -> setState -> MapView effects
-// redraw the matching Leaflet layer. See docs/api_spec.md for shapes.
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
-import MapView from './components/MapView.jsx';
-import SearchBar from './components/SearchBar.jsx';
-import RoutePanel from './components/RoutePanel.jsx';
-import { DisasterPanel, EvacPanel } from './components/DisasterPanel.jsx';
-import ResponsePanel from './components/ResponsePanel.jsx';
-import ResiliencePanel from './components/ResiliencePanel.jsx';
-import AnalyticsPanel from './components/AnalyticsPanel.jsx';
-import HistoryLog from './components/HistoryLog.jsx';
 
 export default function App() {
-  // connection + base data
-  const [health, setHealth] = useState(null);
-  const [city, setCity] = useState(null);
-  const [error, setError] = useState('');
+  const [network, setNetwork] = useState(null);
+  const [groups, setGroups] = useState([]);
+  const [selected, setSelected] = useState('');
+  const [other, setOther] = useState('');
+  const [friend, setFriend] = useState('');
+  const [name, setName] = useState('');
+  const [hops, setHops] = useState(2);
+  const [friends, setFriends] = useState(null);
+  const [reachable, setReachable] = useState(null);
+  const [connection, setConnection] = useState(null);
+  const [workflow, setWorkflow] = useState('');
+  const [exploreMode, setExploreMode] = useState('');
+  const [dfsShown, setDfsShown] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [graphZoom, setGraphZoom] = useState(100);
 
-  // routing
-  const [from, setFrom] = useState(15);           // Riverside Colony
-  const [to, setTo] = useState(1);                // Sunrise Hospital
-  const [algo, setAlgo] = useState('dijkstra');
-  const [routeResult, setRouteResult] = useState(null);
-  const [routeCoords, setRouteCoords] = useState(null);
-  const [busyRoute, setBusyRoute] = useState(false);
-
-  // disaster + evacuation
-  const [epicenter, setEpicenter] = useState(26); // River Bridge South
-  const [severity, setSeverity] = useState(1);
-  const [disaster, setDisaster] = useState(null);
-  const [evac, setEvac] = useState(null);
-
-  // response / resilience / analytics / history
-  const [dispatchResult, setDispatchResult] = useState(null);
-  const [supply, setSupply] = useState(null);
-  const [resilience, setResilience] = useState(null);
-  const [mst, setMst] = useState(null);
-  const [compare, setCompare] = useState(null);
-  const [stats, setStats] = useState(null);
-  const [history, setHistory] = useState([]);
-  const [busy, setBusy] = useState({});
-  const [focusNode, setFocusNode] = useState(null);
-
-  const setBusyKey = (k, v) => setBusy((b) => ({ ...b, [k]: v }));
-  const friendly = (err) =>
-    err.name === 'AbortError' || `${err.message}`.includes('fetch')
-      ? 'Backend offline — start it with ./lifeline inside backend/ and reload.'
-      : err.message;
-
-  // ---- boot: health, city, history, restore active disaster ---------
+  const refresh = async () => {
+    const data = await api.social();
+    setNetwork(data);
+    setGroups((await api.groups()).groups);
+  };
+  useEffect(() => { refresh().catch(e => setNotice(e.message)); }, []);
   useEffect(() => {
-    (async () => {
-      try {
-        const h = await api.health();
-        setHealth(h);
-        setCity(await api.city());
-        loadHistory();
-        const ds = await api.disaster();
-        if (ds.active) {
-          setDisaster(ds);
-          setSeverity(ds.severity);
-          setEpicenter(ds.epicenter);
-          loadEvac();
+    if (network?.users.length && !network.users.some(u => String(u.id) === selected))
+      setSelected(String(network.users[0].id));
+  }, [network, selected]);
+
+  const users = network?.users || [];
+  const edges = network?.friendships || [];
+  const userName = id => users.find(u => u.id === Number(id))?.name || `User ${id}`;
+  const graphPoint = (index, count) => {
+    const scale = graphZoom / 100;
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / count;
+    const radius = Math.max(38, Math.min(164, 62 + count * 13, 151 - 39 * scale));
+    return { x: 360 + Math.cos(angle) * radius, y: 155 + Math.sin(angle) * radius };
+  };
+  const addUser = async e => {
+    e.preventDefault();
+    try { await api.addUser(name.trim()); setName(''); setNotice('Person added.'); await refresh(); }
+    catch (err) { setNotice(err.message); }
+  };
+  const addFriendship = async e => {
+    e.preventDefault();
+    try { await api.addFriendship(Number(selected), Number(friend)); setFriend(''); setNotice('Friendship added.'); await refresh(); }
+    catch (err) { setNotice(err.message); }
+  };
+  const showFriends = async () => {
+    try { setFriends((await api.friends(selected)).friends); }
+    catch (err) { setNotice(err.message); }
+  };
+  const showReachable = async () => {
+    try { setReachable((await api.within(selected, Number(hops))).reachable); }
+    catch (err) { setNotice(err.message); }
+  };
+  const findPath = (start, goal) => {
+    const startId = Number(start), goalId = Number(goal);
+    if (startId === goalId) return [startId];
+    const adj = new Map();
+    edges.forEach(e => {
+      if (!adj.has(e.from)) adj.set(e.from, []);
+      if (!adj.has(e.to)) adj.set(e.to, []);
+      adj.get(e.from).push(e.to);
+      adj.get(e.to).push(e.from);
+    });
+    const prev = new Map([[startId, null]]);
+    const queue = [startId];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const next of adj.get(cur) || []) {
+        if (prev.has(next)) continue;
+        prev.set(next, cur);
+        if (next === goalId) {
+          const path = [];
+          for (let node = next; node !== null; node = prev.get(node)) path.unshift(node);
+          return path;
         }
-      } catch (err) {
-        setError(friendly(err));
+        queue.push(next);
       }
-    })();
-  }, []);
-
-  async function loadHistory() {
-    try { setHistory((await api.history(8)).entries); } catch { /* ok */ }
-  }
-  async function loadEvac() {
-    try { setEvac(await api.evacuation()); } catch { setEvac(null); }
-  }
-
-  // ---- routing -------------------------------------------------------
-  async function findRoute(f = from, t = to, a = algo) {
-    setBusyRoute(true);
-    setError('');
-    try {
-      if (a === 'compare') {
-        const [d, aa] = await Promise.all([
-          api.route(f, t, 'dijkstra'),
-          api.route(f, t, 'astar'),
-        ]);
-        if (!d.found) throw new Error('No route found between these points.');
-        setRouteResult({ compare: { d, a: aa } });
-        setRouteCoords(aa.coords);
-      } else {
-        const r = await api.route(f, t, a);
-        if (!r.found)
-          throw new Error(
-            'No route — roads blocked by the disaster. Try Reset.'
-          );
-        setRouteResult({ single: r });
-        setRouteCoords(r.coords);
-      }
-    } catch (err) {
-      setRouteResult(null);
-      setRouteCoords(null);
-      setError(friendly(err));
-    } finally {
-      setBusyRoute(false);
     }
-  }
+    return null;
+  };
+  const changeHops = delta => {
+    setHops(h => Math.min(1000, Math.max(0, Number(h || 0) + delta)));
+    setReachable(null);
+  };
+  const checkConnection = async () => {
+    try { setConnection(await api.connected(selected, other)); }
+    catch (err) { setNotice(err.message); }
+  };
+  const changeZoom = delta => setGraphZoom(z => Math.min(200, Math.max(50, z + delta)));
+  const vertexScale = graphZoom / 100;
+  const toggleWorkflow = panel => {
+    setWorkflow(workflow === panel ? '' : panel);
+    setExploreMode('');
+  };
 
-  // ---- disaster ------------------------------------------------------
-  async function triggerDisaster(epi = epicenter, sev = severity) {
-    setError('');
-    try {
-      const d = await api.triggerDisaster(epi, sev);
-      setDisaster(d);
-      setEpicenter(epi);
-      setResilience(null);            // stale against new road state
-      setDispatchResult(null);
-      loadEvac();
-      loadHistory();
-      if (routeResult) findRoute();   // recompute the shown route
-    } catch (err) {
-      setError(friendly(err));
-    }
-  }
+  return <main className="social-app">
+    <header className="social-header">
+      <div className="eyebrow">FRIENDSPACE</div>
+      <h1>Your network</h1>
+      <p className="sub">Start with a few people. Add friendships or explore who is connected.</p>
+    </header>
 
-  async function clearDisaster() {
-    try {
-      await api.reset();
-      setDisaster(null);
-      setEvac(null);
-      setDispatchResult(null);
-      setResilience(null);
-      if (routeResult) findRoute();
-    } catch (err) {
-      setError(friendly(err));
-    }
-  }
+    {notice && <div className="social-notice" role="status">{notice}</div>}
 
-  function changeSeverity(s) {
-    setSeverity(s);
-    if (disaster) triggerDisaster(epicenter, s);  // live re-run
-  }
+    <section className="social-card network-card">
+      <div className="network-heading"><div><h2>People and friendships</h2><p>Select a person to use them in the actions below.</p></div><div className="network-tools">{users.length > 0 && <div className="selected-chip"><span>Selected person</span><b>{userName(selected)}</b></div>}<div className="graph-zoom" role="group" aria-label="Node size"><span className="zoom-label">Node size</span><button type="button" className="zoom-btn" onClick={()=>changeZoom(-5)} aria-label="Decrease node size by 5 percent">&minus;5</button><b className="zoom-value">{graphZoom}%</b><button type="button" className="zoom-btn" onClick={()=>changeZoom(5)} aria-label="Increase node size by 5 percent">+5</button></div></div></div>
+      {!groups.length && <p>Add people and connect them to start your network.</p>}
+      <div className="network-visual">{groups.map((group, gi) => {
+        const groupEdges = edges.filter(e => group.includes(e.from) && group.includes(e.to));
+        const point = new Map(group.map((id, i) => [id, graphPoint(i, group.length)]));
+        return <div className="network-group" key={gi}>
+          {groups.length > 1 && <div className="group-label">CONNECTED AREA {gi + 1}</div>}
+          <div className="graph-frame"><svg className="friend-graph" viewBox="0 0 720 310" role="img" aria-label={`Network area with ${group.length} people and ${groupEdges.length} friendships`}>
+            {groupEdges.map(e => { const a = point.get(e.from), b = point.get(e.to); return <line className="friend-edge" key={`${e.from}-${e.to}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y}><title>{userName(e.from)} and {userName(e.to)} are friends</title></line>; })}
+            {group.map(id => { const p = point.get(id); return <g className={'friend-vertex ' + (Number(selected) === id ? 'active' : '')} key={id} role="button" tabIndex="0" aria-label={`Select ${userName(id)}`} onClick={() => setSelected(String(id))} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setSelected(String(id)); }}>
+              <circle cx={p.x} cy={p.y} r={22 * vertexScale}/><text className="vertex-id" x={p.x} y={p.y + 4 * vertexScale} style={{ fontSize: `${13 * vertexScale}px` }}>{userName(id).split(' ').map(s => s[0]).join('').slice(0,2)}</text><text className="vertex-name" x={p.x} y={p.y + 39 * vertexScale} style={{ fontSize: `${12 * vertexScale}px` }}>{userName(id)}</text>
+            </g>; })}
+          </svg></div>
+          <details className="edge-details"><summary>Show friendships in this area ({groupEdges.length})</summary><div className="edge-list">{groupEdges.map(e=><span key={`${e.from}-${e.to}`}>{userName(e.from)} - {userName(e.to)}</span>)}</div></details>
+        </div>;
+      })}</div>
+      <div className="graph-legend">
+        <span><i className="legend-dot" />Person</span>
+        <span><i className="legend-line" />Friendship</span>
+        <span className="legend-hint">Click any person in the graph to select them</span>
+      </div>
+    </section>
 
-  // ---- response ------------------------------------------------------
-  async function runDispatch() {
-    setBusyKey('dispatch', true);
-    setError('');
-    try {
-      setDispatchResult(await api.dispatch());
-      loadHistory();
-    } catch (err) {
-      setError(
-        `${err.message}`.includes('disaster')
-          ? 'Trigger a disaster first, then dispatch responders to the zone.'
-          : friendly(err)
-      );
-    } finally {
-      setBusyKey('dispatch', false);
-    }
-  }
+    <div className="workflow-actions">
+      <button className={workflow === 'grow' ? 'primary active-action' : 'primary'} onClick={() => toggleWorkflow('grow')}>{workflow === 'grow' ? 'Close' : 'Add people or friendships'}</button>
+      <button className={workflow === 'explore' ? 'active-action' : ''} onClick={() => toggleWorkflow('explore')}>{workflow === 'explore' ? 'Close' : 'Explore connections'}</button>
+    </div>
 
-  async function runSupply() {
-    setBusyKey('supply', true);
-    try { setSupply(await api.supply(50)); }
-    catch (err) { setError(friendly(err)); }
-    finally { setBusyKey('supply', false); }
-  }
+    {workflow === 'grow' && <section className="workflow-panel">
+      <h2>Grow your network</h2>
+      <form onSubmit={addUser}><label>New person<input value={name} onChange={e=>setName(e.target.value)} placeholder="Enter a name" maxLength="80" required/></label><button className="primary" type="submit">Add person</button></form>
+      <form onSubmit={addFriendship}><label>Person<select value={selected} onChange={e=>setSelected(e.target.value)}>{users.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><label>Friend<select value={friend} onChange={e=>setFriend(e.target.value)}><option value="">Choose a person</option>{users.filter(u=>String(u.id)!==selected).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button disabled={!friend} type="submit">Add friendship</button></form>
+    </section>}
 
-  // ---- resilience / analytics ----------------------------------------
-  async function runResilience() {
-    setBusyKey('resil', true);
-    try { setResilience(await api.resilience()); }
-    catch (err) { setError(friendly(err)); }
-    finally { setBusyKey('resil', false); }
-  }
-  async function runMst() {
-    setBusyKey('mst', true);
-    try { setMst(await api.mst()); }
-    catch (err) { setError(friendly(err)); }
-    finally { setBusyKey('mst', false); }
-  }
-  async function runCompare() {
-    setBusyKey('compare', true);
-    try { setCompare(await api.compare(from, to)); }
-    catch (err) { setError(friendly(err)); }
-    finally { setBusyKey('compare', false); }
-  }
-  async function runStats() {
-    setBusyKey('stats', true);
-    try { setStats(await api.cityStats()); }
-    catch (err) { setError(friendly(err)); }
-    finally { setBusyKey('stats', false); }
-  }
+    {workflow === 'explore' && <section className="workflow-panel explore-panel">
+      <h2>Explore your network</h2>
+      <div className="explore-start-row">
+        <label className="explore-label">Start with
+          <select value={selected} onChange={e=>{setSelected(e.target.value);setFriends(null);setReachable(null);setConnection(null);}}>{users.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select>
+        </label>
+      </div>
+      <div className="explore-divider" />
+      <div className="explore-options">
+        <button className="explore-btn" onClick={()=>{setExploreMode('friends');setFriends(null);setReachable(null);setConnection(null);}}>Direct friends</button>
+        <button className="explore-btn" onClick={()=>{setExploreMode('bfs');setReachable(null);setFriends(null);setConnection(null);}}>Find by distance (BFS)</button>
+        <button className="explore-btn" onClick={()=>{setExploreMode('connected');setConnection(null);setFriends(null);setReachable(null);}}>Check connection (DFS)</button>
+        <button className="explore-btn" onClick={()=>{setExploreMode('dfs');setDfsShown(false);setFriends(null);setReachable(null);setConnection(null);}}>Find connected groups (DFS)</button>
+      </div>
+      {exploreMode === 'friends' && <div className="explore-result explore-card"><h3>Direct friends of {userName(selected)}</h3><button className="explore-action" onClick={showFriends}>Show friends</button>{friends?.length>0&&<ul className="explore-list">{friends.map(f=><li key={f.id}>{f.name}</li>)}</ul>}{friends?.length===0&&<p className="explore-empty">No direct friends yet.</p>}</div>}
+      {exploreMode === 'bfs' && <div className="explore-result explore-card"><h3>People within a number of friendships</h3><label className="explore-label">Maximum steps<span className="step-control"><button type="button" className="step-btn" onClick={()=>changeHops(-5)} aria-label="Decrease maximum steps by 5">&minus;5</button><input type="number" min="0" max="1000" value={hops} onChange={e=>{setHops(e.target.value);setReachable(null);}}/><button type="button" className="step-btn" onClick={()=>changeHops(5)} aria-label="Increase maximum steps by 5">+5</button></span></label><button className="explore-action" onClick={showReachable}>Find people</button>{reachable?.length>0&&<><p className="explore-caption">Reachable from {userName(selected)} within {hops} steps:</p><ul className="explore-list path-list">{reachable.map(u=>{const path=findPath(selected,u.id);const chain=path?path.map(userName):[];return <li key={u.id}><span className="path-name">{u.name}</span><span className="path-steps">{u.distance} step{u.distance===1?'':'s'}</span>{chain.length>0&&<span className="path-chain">{chain.join(' → ')}</span>}</li>;})}</ul></>}{reachable?.length===0&&<p className="explore-empty">No other people found within {hops} steps.</p>}</div>}
+      {exploreMode === 'connected' && <div className="explore-result explore-card"><h3>Can two people reach each other?</h3><label className="explore-label">Other person<select value={other} onChange={e=>setOther(e.target.value)}><option value="">Choose a person</option>{users.filter(u=>String(u.id)!==selected).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="explore-action" disabled={!other} onClick={checkConnection}>Check</button>{connection&&<p className={connection.connected?'connected':'disconnected'}>{connection.connected?`${userName(selected)} and ${userName(other)} are connected.`:'There is no connection between these people.'}</p>}</div>}
+      {exploreMode === 'dfs' && <div className="explore-result explore-card"><h3>Connected groups</h3><button className="explore-action" onClick={()=>setDfsShown(true)}>Show groups</button>{dfsShown&&<ol className="explore-list">{groups.map((group,i)=><li key={i}>{group.map((id,j)=><span key={id}>{j>0&&<span className="group-arrow" aria-hidden="true"> → </span>}{userName(id)}</span>)}</li>)}</ol>}</div>}
+    </section>}
 
-  return (
-    <>
-      <aside id="panel">
-        <div>
-          <div className="eyebrow">LIFELINE // COMMAND CENTER</div>
-          <h1>Disaster Response Simulator</h1>
-          <p className="sub">
-            A weighted city graph under a C++ DSA engine — routing, max-flow
-            evacuation, triage dispatch, and network resilience, live.
-          </p>
-        </div>
-
-        <span className={'pill ' + (health ? 'on' : 'off')}>
-          <span className="dot" />
-          <span>
-            {health
-              ? `${health.city} · ${health.nodes} nodes · ${health.edges} roads · P${health.phase}`
-              : 'backend offline'}
-          </span>
-        </span>
-
-        {error && (
-          <div id="error" style={{ display: 'block' }}>{error}</div>
-        )}
-
-        {city && (
-          <>
-            <SearchBar onPick={(r) => setFocusNode(r)} />
-
-            <RoutePanel
-              nodes={city.nodes}
-              from={from} to={to} algo={algo} busy={busyRoute}
-              onFrom={setFrom} onTo={setTo} onAlgo={setAlgo}
-              onSwap={() => { setFrom(to); setTo(from); }}
-              onGo={() => findRoute()}
-              result={routeResult}
-            />
-
-            <DisasterPanel
-              nodes={city.nodes}
-              epicenter={epicenter} severity={severity} active={disaster}
-              onEpicenter={setEpicenter}
-              onSeverity={changeSeverity}
-              onTrigger={() => triggerDisaster()}
-              onClear={clearDisaster}
-            />
-            <EvacPanel evac={disaster ? evac : null} />
-
-            <ResponsePanel
-              dispatchResult={dispatchResult} supply={supply}
-              busyDispatch={busy.dispatch} busySupply={busy.supply}
-              onDispatch={runDispatch} onSupply={runSupply}
-            />
-
-            <ResiliencePanel
-              resilience={resilience} mst={mst}
-              disasterActive={!!disaster}
-              busyResil={busy.resil} busyMst={busy.mst}
-              onResil={runResilience} onMst={runMst}
-            />
-
-            <AnalyticsPanel
-              compare={compare} stats={stats}
-              busyCompare={busy.compare} busyStats={busy.stats}
-              onCompare={runCompare} onStats={runStats}
-            />
-
-            <HistoryLog entries={history} onRefresh={loadHistory} />
-          </>
-        )}
-      </aside>
-
-      <MapView
-        city={city}
-        disaster={disaster}
-        routeCoords={routeCoords}
-        dispatchResult={dispatchResult}
-        resilience={resilience}
-        mstEdges={mst ? mst.kruskal.edges : null}
-        focusNode={focusNode}
-        onNodeClick={(id) => triggerDisaster(id)}
-      />
-    </>
-  );
+    <footer>FriendSpace</footer>
+  </main>;
 }

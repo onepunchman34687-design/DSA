@@ -7,13 +7,11 @@
 #include <string>
 
 #include "core/graph.h"
-#include "db/history.h"
 
 namespace lifeline {
 
-// Blocks forever serving HTTP. `frontendDir` (if non-empty and existing)
-// is mounted at "/" so the demo UI is reachable at http://localhost:port
+// Blocks forever serving the social-network API and optional frontend.
 void runServer(Graph& g, const std::string& cityName, int port,
-               const std::string& frontendDir, History& history);
+               const std::string& frontendDir);
 
 }  // namespace lifeline

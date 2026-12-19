@@ -1,0 +1,921 @@
+/* ==========================================================================
+   FRIENDSPACE SOCIAL NETWORK UI
+   ========================================================================== */
+:root {
+  --fp-accent: #E3EED4;
+  --fp-accent-hover: #EEF4E4;
+  --fp-accent-active: #CBDCB6;
+  --fp-accent-soft: rgba(227, 238, 212, 0.16);
+  --fp-accent-line: rgba(227, 238, 212, 0.45);
+  --fp-accent-glow: rgba(227, 238, 212, 0.45);
+  --fp-accent-ink: #0a140c;
+}
+
+body {
+  position: relative;
+  overflow: auto;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 85% 60% at 10% -8%, rgba(255, 255, 255, 0.85), transparent 62%),
+    radial-gradient(ellipse 65% 55% at 96% 4%, rgba(126, 163, 104, 0.55), transparent 60%),
+    radial-gradient(ellipse 70% 55% at 45% 112%, rgba(84, 120, 92, 0.5), transparent 62%),
+    linear-gradient(150deg, #EEF5E2 0%, #E3EED4 42%, #C6D8B1 100%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(rgba(92, 124, 96, 0.28) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), transparent 78%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), transparent 78%);
+}
+html {
+  background: #C6D8B1;
+}
+#root {
+  display: block;
+  height: auto;
+  min-height: 100%;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+
+.social-app {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.social-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 4px;
+}
+.social-app .eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: var(--fp-accent-ink);
+  font-weight: 700;
+}
+.social-app .eyebrow::before {
+  background: var(--fp-accent-ink);
+  box-shadow: 0 0 8px rgba(10, 20, 12, 0.35);
+  animation: none;
+}
+.social-app h1 {
+  font-family: var(--font-head);
+  font-size: 42px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.02;
+  color: #071009;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-top: 2px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.social-app .sub {
+  color: #0d1b10;
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin-top: 2px;
+  opacity: 0.88;
+}
+
+.social-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.social-stats b {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fp-accent);
+  padding: 8px 16px;
+  border: 1px solid var(--fp-accent-line);
+  border-radius: 4px;
+  background: var(--card);
+  box-shadow: 0 4px 12px rgba(7, 16, 9, 0.22);
+}
+.social-stats b:first-child {
+  color: #E3EED4;
+  border-color: var(--fp-accent);
+}
+.social-stats b:last-child {
+  color: #E3EED4;
+  border-color: var(--fp-accent);
+}
+
+.social-notice {
+  padding: 11px 16px;
+  border: 1px solid var(--line-light);
+  border-left: 3px solid var(--fp-accent);
+  border-radius: 4px;
+  background: var(--panel-elevated);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.social-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px;
+  box-shadow: 0 14px 34px rgba(7, 16, 9, 0.28), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.network-card {
+  position: relative;
+  overflow: hidden;
+}
+.network-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--fp-accent), rgba(227, 238, 212, 0.25), transparent);
+  opacity: 1;
+}
+.network-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.network-heading h2 {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-bright);
+}
+.network-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.network-visual {
+  display: grid;
+  gap: 16px;
+}
+.network-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.group-label {
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fp-accent);
+}
+.friend-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(227, 238, 212, 0.08), transparent 62%),
+    repeating-linear-gradient(0deg, transparent, transparent 29px, rgba(227, 238, 212, 0.07) 30px),
+    repeating-linear-gradient(90deg, transparent, transparent 29px, rgba(227, 238, 212, 0.07) 30px),
+    var(--panel-elevated);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.friend-edge {
+  stroke: var(--fp-accent);
+  stroke-opacity: 0.75;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.friend-vertex {
+  cursor: pointer;
+  outline: none;
+}
+.friend-vertex circle {
+  fill: var(--card);
+  stroke: var(--fp-accent);
+  stroke-width: 2;
+  transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
+}
+.friend-vertex:hover circle,
+.friend-vertex:focus-visible circle {
+  fill: var(--card-hover);
+  stroke: var(--fp-accent-hover);
+  filter: drop-shadow(0 0 9px var(--fp-accent-glow));
+}
+.friend-vertex.active circle {
+  fill: var(--fp-accent);
+  stroke: var(--fp-accent-hover);
+  filter: drop-shadow(0 0 12px var(--fp-accent-glow));
+}
+.friend-vertex .vertex-id {
+  fill: var(--ink-bright);
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+  user-select: none;
+}
+.friend-vertex:hover .vertex-id,
+.friend-vertex.active .vertex-id {
+  fill: var(--fp-accent-ink);
+}
+.friend-vertex .vertex-name {
+  fill: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  text-anchor: middle;
+  pointer-events: none;
+  user-select: none;
+}
+.friend-vertex.active .vertex-name {
+  fill: var(--ink-bright);
+}
+
+.edge-details {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-elevated);
+  padding: 10px 14px;
+  transition: border-color 0.18s ease;
+}
+.edge-details:hover {
+  border-color: var(--fp-accent-line);
+}
+.edge-details summary {
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edge-details summary::-webkit-details-marker {
+  display: none;
+}
+.edge-details summary::before {
+  content: "\25B6";
+  font-size: 9px;
+  color: var(--fp-accent);
+  transition: transform 0.15s ease;
+}
+.edge-details[open] summary::before {
+  transform: rotate(90deg);
+}
+.edge-details summary:hover {
+  color: var(--ink);
+}
+.edge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.edge-list span {
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  color: var(--ink);
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+}
+
+/* Buttons */
+.workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.social-app button {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-light);
+  border-radius: 6px;
+  padding: 11px 18px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+.social-app button:hover:not(:disabled) {
+  border-color: var(--fp-accent);
+  background: var(--card-hover);
+  transform: translateY(-1px);
+}
+.social-app button:focus-visible {
+  outline: 2px solid var(--fp-accent-hover);
+  outline-offset: 2px;
+}
+.social-app button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.social-app button.primary {
+  color: var(--fp-accent-ink);
+  background: var(--fp-accent);
+  border-color: var(--fp-accent);
+  box-shadow: 0 4px 14px rgba(7, 16, 9, 0.28);
+}
+.social-app button.primary:hover:not(:disabled) {
+  background: var(--fp-accent-hover);
+  border-color: var(--fp-accent-hover);
+}
+.social-app button.active-action {
+  border-color: var(--fp-accent);
+  box-shadow: 0 0 0 1px var(--fp-accent), 0 0 14px var(--fp-accent-glow);
+}
+.social-app button.primary.active-action {
+  background: var(--fp-accent-active);
+  border-color: var(--fp-accent-active);
+  color: var(--ink-bright);
+  box-shadow: 0 0 14px var(--fp-accent-glow);
+}
+
+/* Workflow panel */
+.workflow-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px;
+  box-shadow: 0 14px 34px rgba(7, 16, 9, 0.28), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.workflow-panel h2 {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-bright);
+}
+.social-app form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.social-app form:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+.social-app form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 200px;
+  min-width: 160px;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0;
+}
+.social-app input,
+.social-app select {
+  width: 100%;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--line-light);
+  border-radius: 4px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.social-app input:hover,
+.social-app select:hover {
+  border-color: var(--fp-accent-line);
+}
+.social-app input:focus-visible,
+.social-app select:focus-visible {
+  outline: none;
+  border-color: var(--fp-accent);
+  border-bottom-color: var(--fp-accent);
+  box-shadow: 0 0 0 3px var(--fp-accent-soft);
+}
+.social-app form button {
+  flex: 0 0 auto;
+}
+
+/* Explore overrides inside FriendSpace */
+.social-app .explore-panel {
+  gap: 12px;
+  padding: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 0;
+  box-shadow: 0 14px 34px rgba(7, 16, 9, 0.28), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.social-app .explore-panel h2 {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-bright);
+}
+.social-app .explore-start-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.social-app .explore-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.social-app .explore-label select,
+.social-app .explore-label input {
+  min-width: 200px;
+}
+.social-app .explore-divider {
+  background: var(--line);
+}
+.social-app .explore-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.social-app .explore-btn {
+  border-radius: 6px;
+  border-color: var(--line-light);
+  background: var(--card);
+  color: var(--ink);
+  min-width: 150px;
+}
+.social-app .explore-btn:hover:not(:disabled) {
+  border-color: var(--fp-accent);
+  background: var(--card-hover);
+}
+.social-app .explore-btn:focus-visible {
+  outline: 2px solid var(--fp-accent-hover);
+  outline-offset: 1px;
+}
+.social-app .explore-card {
+  background: var(--panel-elevated);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+.social-app .explore-card h3 {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-bright);
+  margin: 0;
+}
+.social-app .explore-action {
+  width: fit-content;
+  border-radius: 6px;
+  border-color: var(--line-light);
+  background: var(--card);
+  color: var(--ink);
+}
+.social-app .explore-action:hover:not(:disabled) {
+  border-color: var(--fp-accent);
+  background: var(--card-hover);
+}
+.social-app .explore-action:focus-visible {
+  outline: 2px solid var(--fp-accent-hover);
+  outline-offset: 1px;
+}
+.social-app .explore-list {
+  margin: 0 0 0 18px;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.social-app .explore-list li::marker {
+  color: var(--fp-accent);
+}
+.social-app .group-arrow {
+  color: var(--fp-accent);
+  font-weight: 600;
+}
+.social-app .connected {
+  color: var(--fp-accent-hover);
+  font-size: 13.5px;
+}
+.social-app .disconnected {
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+.social-app footer {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(10, 20, 12, 0.25);
+  font-family: var(--font-data);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #0d1b10;
+  opacity: 0.75;
+}
+
+/* ==========================================================================
+   VISUAL POLISH
+   ========================================================================== */
+.social-app {
+  gap: 22px;
+}
+.social-app h1 {
+  font-size: clamp(34px, 6vw, 52px);
+  letter-spacing: 0.02em;
+}
+.social-app .sub {
+  max-width: 560px;
+  font-size: 15px;
+}
+
+.network-heading {
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.selected-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-elevated);
+}
+.selected-chip span {
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.selected-chip b {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fp-accent);
+}
+
+.social-card,
+.workflow-panel,
+.social-app .explore-panel {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.social-card:hover,
+.workflow-panel:hover {
+  border-color: rgba(227, 238, 212, 0.26);
+}
+
+.friend-graph {
+  max-height: 420px;
+}
+.friend-edge {
+  transition: stroke-opacity 0.18s ease, stroke-width 0.18s ease;
+}
+.friend-edge:hover {
+  stroke-opacity: 1;
+  stroke-width: 3;
+}
+.friend-vertex circle {
+  transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease, r 0.18s ease;
+}
+.friend-vertex:hover circle {
+  stroke-width: 2.5;
+}
+
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.graph-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.graph-legend .legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--fp-accent);
+}
+.graph-legend .legend-line {
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--fp-accent);
+}
+.graph-legend .legend-hint {
+  margin-left: auto;
+  color: var(--muted);
+  opacity: 0.75;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.social-app button {
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.social-app button:active:not(:disabled) {
+  transform: translateY(0);
+}
+.workflow-actions {
+  gap: 12px;
+  padding: 2px 0;
+}
+.social-app .workflow-actions button {
+  padding: 12px 22px;
+}
+
+.workflow-panel,
+.social-app .explore-panel,
+.social-app .explore-card {
+  animation: fp-rise 0.28s ease both;
+}
+@keyframes fp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.social-app input::placeholder {
+  color: var(--dim);
+}
+.social-app .explore-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.social-app .explore-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.social-app .explore-btn::after {
+  content: "\2192";
+  font-size: 15px;
+  line-height: 1;
+  color: var(--fp-accent);
+  opacity: 0.55;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.social-app .explore-btn:hover:not(:disabled)::after {
+  transform: translateX(3px);
+  opacity: 1;
+}
+.social-app .explore-action {
+  padding: 10px 18px;
+}
+.social-app .explore-label select,
+.social-app .explore-label input {
+  min-width: 220px;
+}
+.social-app .connected {
+  color: var(--fp-accent);
+}
+
+/* Network card tools and graph size */
+.network-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.graph-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-elevated);
+}
+.zoom-label {
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 2px;
+}
+.zoom-value {
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fp-accent);
+  min-width: 40px;
+  text-align: center;
+}
+.social-app .zoom-btn {
+  padding: 4px 10px;
+  min-width: 40px;
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.graph-frame {
+  overflow: hidden;
+  border-radius: 6px;
+}
+.friend-graph {
+  margin: 0 auto;
+  max-height: 420px;
+}
+.friend-vertex circle,
+.friend-vertex .vertex-id,
+.friend-vertex .vertex-name {
+  transition: all 0.18s ease;
+}
+
+/* Maximum steps control */
+.social-app .step-control {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 6px;
+  width: fit-content;
+}
+.social-app .step-control input {
+  width: 84px;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-data);
+  font-weight: 600;
+}
+.social-app .step-btn {
+  padding: 0 14px;
+  font-family: var(--font-data);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  min-width: 46px;
+}
+
+/* Reachable people with path */
+.social-app .path-list {
+  list-style: none;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 8px;
+}
+.social-app .path-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  line-height: 1.4;
+  margin-bottom: 0;
+}
+.social-app .path-name {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-bright);
+}
+.social-app .path-steps {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fp-accent);
+  border: 1px solid var(--fp-accent-line);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+.social-app .path-chain {
+  grid-column: 1 / -1;
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow-panel,
+  .social-app .explore-panel,
+  .social-app .explore-card {
+    animation: none;
+  }
+  .social-app button,
+  .friend-vertex circle,
+  .friend-edge {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .social-app {
+    padding: 26px 14px 44px;
+  }
+  .social-app h1 {
+    font-size: 32px;
+  }
+  .selected-chip {
+    align-items: flex-start;
+  }
+  .graph-legend .legend-hint {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+  .social-app form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .social-app form button {
+    width: 100%;
+  }
+  .social-app .explore-options {
+    grid-template-columns: 1fr;
+  }
+  .social-app .explore-label select,
+  .social-app .explore-label input {
+    min-width: 0;
+  }
+}
