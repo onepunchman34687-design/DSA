@@ -30,6 +30,8 @@ make
 
 Open <http://localhost:8080> and hard-refresh the page. The app shows sample vertices and friendship edges. To use another port, run `./friendspace.exe 9090`.
 
+To run just the graph logic in any C compiler, open `backend/graph_demo.c`: it is one C file with no libraries and prints BFS results, a shortest path, and connected groups for the sample network.
+
 ## Deployment
 
 The frontend can run on Vercel, but Vercel cannot run the C backend. Host the backend on a service that runs Docker, such as Render or Fly.io, using the root `Dockerfile`.
