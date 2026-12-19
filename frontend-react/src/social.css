@@ -566,6 +566,14 @@ html {
   color: var(--fp-accent-hover);
   font-size: 13.5px;
 }
+.social-app .connected p {
+  margin: 0;
+}
+.social-app .connected-steps {
+  margin-top: 6px;
+  color: var(--ink);
+  line-height: 1.8;
+}
 .social-app .disconnected {
   color: var(--danger);
   font-size: 13.5px;
