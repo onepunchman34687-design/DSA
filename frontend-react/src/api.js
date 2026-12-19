@@ -1,12 +1,15 @@
 // src/api.js — every backend call in one place (docs/api_spec.md is
-// the contract). Same-origin in production (the C++ server serves this
-// build); the Vite dev server proxies /api to :8080.
+// the contract). Same-origin when VITE_API_URL is empty (the C server
+// serves this build); set VITE_API_URL to the backend URL on hosts
+// like Vercel that only serve the static files.
+
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 async function request(path, options = {}) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 5000);
   try {
-    const res = await fetch(path, { ...options, signal: ctrl.signal });
+    const res = await fetch(`${API_BASE}${path}`, { ...options, signal: ctrl.signal });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
       throw new Error(body.error || `HTTP ${res.status}`);

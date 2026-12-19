@@ -1,16 +1,16 @@
-# ---- build stage: compile the backend with gcc on Linux ----
-FROM gcc:13 AS build
+# FriendSpace C backend
+FROM debian:bookworm-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends gcc make libc6-dev \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY backend/ backend/
-# -static-libstdc++/-static-libgcc: the gcc:13 toolchain's libstdc++ is newer
-# than bookworm-slim's, so bundle it into the binary instead of loading at runtime.
-RUN cd backend && make LDFLAGS="-pthread -static-libstdc++ -static-libgcc"
+COPY backend/src/c ./src/c
+COPY backend/Makefile ./
+RUN make
 
-# ---- runtime stage: slim image with just the binary + assets ----
 FROM debian:bookworm-slim
-WORKDIR /app/backend
-COPY --from=build /app/backend/lifeline .
-COPY backend/data/ data/
-COPY frontend-react/dist/ /app/frontend-react/dist/
-# Render injects PORT; default 8080 for local runs.
-CMD ["sh", "-c", "./lifeline ${PORT:-8080}"]
+WORKDIR /app
+COPY --from=build /app/friendspace ./
+ENV PORT=8080
+ENV CORS_ORIGIN=https://dsa-clau.vercel.app
+EXPOSE 8080
+CMD ["./friendspace"]

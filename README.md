@@ -30,6 +30,17 @@ make
 
 Open <http://localhost:8080> and hard-refresh the page. The app shows sample vertices and friendship edges. To use another port, run `./friendspace.exe 9090`.
 
+## Deployment
+
+The frontend can run on Vercel, but Vercel cannot run the C backend. Host the backend on a service that runs Docker, such as Render or Fly.io, using the root `Dockerfile`.
+
+1. Deploy the backend with the root `Dockerfile`. It listens on the `PORT` variable set by the host.
+2. Set `CORS_ORIGIN` to your Vercel URL (default: `https://dsa-clau.vercel.app`). Use `*` to allow any origin.
+3. In Vercel project settings, add `VITE_API_URL` with the backend public URL, for example `https://your-backend.onrender.com`.
+4. Redeploy the Vercel site. The frontend sends all `/api/...` calls to `VITE_API_URL`.
+
+When `VITE_API_URL` is empty, the frontend calls the same origin, so local use is unchanged.
+
 ## Requirements
 
 - C compiler and `make` (MSYS2 UCRT64 on Windows)
