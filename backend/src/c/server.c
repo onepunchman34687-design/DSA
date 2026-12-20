@@ -46,6 +46,15 @@ static void handle(socket_t c,Graph*g,const char*root,char*request){char*line=st
     if(!strcmp(method,"POST")&&!strcmp(path,"/api/social/users")){char name[256];if(!string_field(body,"name",name,sizeof(name))){error_response(c,400,"provide a JSON body with a name");return;}if(!*name||strlen(name)>80){error_response(c,400,"name must be 1 to 80 characters");return;}if(graph_find_user(g,name)>=0){error_response(c,409,"a user with that name already exists");return;}int id=graph_add_user(g,name);if(id<0){error_response(c,500,"could not create user");return;}user_json(g,id);json_response(c,201,response);return;}
     if(!strcmp(method,"POST")&&!strcmp(path,"/api/social/friendships")){int a,b;if(!int_field(body,"user1",&a)||!int_field(body,"user2",&b)){error_response(c,400,"provide integer user1 and user2 ids");return;}if(a<0||b<0||a>=g->user_count||b>=g->user_count||a==b){error_response(c,400,"choose two different valid users");return;}for(int i=0;i<g->degree[a];i++)if(g->adj[a][i].to==b){error_response(c,409,"friendship already exists");return;}if(!graph_add_friendship(g,a,b)){error_response(c,500,"could not add friendship");return;}fmt("{\"from\":%d,\"to\":%d}",a,b);json_response(c,201,response);return;}
     if(!strcmp(method,"DELETE")&&!strcmp(path,"/api/social/friendships")){int a,b;if(!int_field(body,"user1",&a)||!int_field(body,"user2",&b)){error_response(c,400,"provide integer user1 and user2 ids");return;}if(!graph_remove_friendship(g,a,b)){error_response(c,404,"friendship not found");return;}fmt("{\"from\":%d,\"to\":%d,\"removed\":true}",a,b);json_response(c,200,response);return;}
+    const char*friend_prefix="/api/social/friendships/";
+    if(!strcmp(method,"DELETE")&&!strncmp(path,friend_prefix,strlen(friend_prefix))){
+        char*end1;long a=strtol(path+strlen(friend_prefix),&end1,10);
+        if(end1==path+strlen(friend_prefix)||*end1!='/'||a<0||a>=g->user_count){error_response(c,400,"invalid user id");return;}
+        char*end2;long b=strtol(end1+1,&end2,10);
+        if(end2==end1+1||*end2||b<0||b>=g->user_count||a==b){error_response(c,400,"choose two different valid users");return;}
+        if(!graph_remove_friendship(g,(int)a,(int)b)){error_response(c,404,"friendship not found");return;}
+        fmt("{\"from\":%ld,\"to\":%ld,\"removed\":true}",a,b);json_response(c,200,response);return;
+    }
     const char*user_prefix="/api/social/users/";
     if(!strcmp(method,"DELETE")&&!strncmp(path,user_prefix,strlen(user_prefix))){const char*rest=path+strlen(user_prefix);char*end;long uid=strtol(rest,&end,10);if(end==rest||*end){error_response(c,400,"invalid user id");return;}if(!graph_remove_user(g,(int)uid)){error_response(c,404,"user not found");return;}fmt("{\"removed\":%ld}",uid);json_response(c,200,response);return;}
     int id=-1;
