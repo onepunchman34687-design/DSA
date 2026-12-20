@@ -17,6 +17,8 @@ export default function App() {
   const [dfsShown, setDfsShown] = useState(false);
   const [notice, setNotice] = useState('');
   const [graphZoom, setGraphZoom] = useState(100);
+  const [removeEdge, setRemoveEdge] = useState('');
+  const [removePerson, setRemovePerson] = useState('');
 
   const refresh = async () => {
     const data = await api.social();
@@ -126,6 +128,27 @@ export default function App() {
     try { setConnection(await api.connected(selected, other)); }
     catch (err) { setNotice(err.message); }
   };
+  const removeFriendship = async e => {
+    e.preventDefault();
+    const [a, b] = removeEdge.split('-').map(Number);
+    try {
+      await api.removeFriendship(a, b);
+      setRemoveEdge('');
+      setFriends(null); setReachable(null); setConnection(null); setDfsShown(false);
+      setNotice('Friendship removed.');
+      await refresh();
+    } catch (err) { setNotice(err.message); }
+  };
+  const removeUser = async e => {
+    e.preventDefault();
+    try {
+      await api.removeUser(Number(removePerson));
+      setRemovePerson('');
+      setFriends(null); setReachable(null); setConnection(null); setDfsShown(false);
+      setNotice('Person removed.');
+      await refresh();
+    } catch (err) { setNotice(err.message); }
+  };
   const changeZoom = delta => setGraphZoom(z => Math.min(200, Math.max(50, z + delta)));
   const vertexScale = graphZoom / 100;
   const toggleWorkflow = panel => {
@@ -175,6 +198,11 @@ export default function App() {
       <h2>Grow your network</h2>
       <form onSubmit={addUser}><label>New person<input value={name} onChange={e=>setName(e.target.value)} placeholder="Enter a name" maxLength="80" required/></label><button className="primary" type="submit">Add person</button></form>
       <form onSubmit={addFriendship}><label>Person<select value={selected} onChange={e=>setSelected(e.target.value)}>{users.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><label>Friend<select value={friend} onChange={e=>setFriend(e.target.value)}><option value="">Choose a person</option>{users.filter(u=>String(u.id)!==selected).map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button disabled={!friend} type="submit">Add friendship</button></form>
+      <div className="remove-area">
+        <h3>Remove from the area</h3>
+        <form onSubmit={removeFriendship}><label>Friendship<select value={removeEdge} onChange={e=>setRemoveEdge(e.target.value)}><option value="">Choose a friendship</option>{edges.map(ed=><option key={`${ed.from}-${ed.to}`} value={`${ed.from}-${ed.to}`}>{userName(ed.from)} - {userName(ed.to)}</option>)}</select></label><button className="danger-btn" type="submit" disabled={!removeEdge}>Remove friendship</button></form>
+        <form onSubmit={removeUser}><label>Person<select value={removePerson} onChange={e=>setRemovePerson(e.target.value)}><option value="">Choose a person</option>{users.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="danger-btn" type="submit" disabled={!removePerson}>Remove person</button></form>
+      </div>
     </section>}
 
     {workflow === 'explore' && <section className="workflow-panel explore-panel">

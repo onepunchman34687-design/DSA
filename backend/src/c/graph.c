@@ -45,6 +45,32 @@ int graph_add_friendship(Graph *g,int a,int b){
     if(!add_directed(g,b,a)){g->degree[a]--;return 0;}
     return 1;
 }
+int graph_remove_friendship(Graph *g,int a,int b){
+    if(a<0||b<0||a>=g->user_count||b>=g->user_count||a==b)return 0;
+    int removed=0;
+    for(int x=0;x<2;x++){
+        int from=x?b:a,to=x?a:b;
+        for(int j=0;j<g->degree[from];j++)if(g->adj[from][j].to==to){g->adj[from][j]=g->adj[from][g->degree[from]-1];g->degree[from]--;removed=1;break;}
+    }
+    return removed;
+}
+int graph_remove_user(Graph *g,int id){
+    if(id<0||id>=g->user_count)return 0;
+    free(g->users[id].name);free(g->adj[id]);
+    for(int i=id;i<g->user_count-1;i++){g->users[i]=g->users[i+1];g->adj[i]=g->adj[i+1];g->degree[i]=g->degree[i+1];g->edge_capacity[i]=g->edge_capacity[i+1];}
+    g->user_count--;
+    for(int u=0;u<g->user_count;u++){
+        g->users[u].id=u;
+        int j=0;
+        while(j<g->degree[u]){
+            int v=g->adj[u][j].to;
+            if(v==id){g->adj[u][j]=g->adj[u][g->degree[u]-1];g->degree[u]--;continue;}
+            if(v>id)g->adj[u][j].to=v-1;
+            j++;
+        }
+    }
+    return 1;
+}
 int graph_edge_count(const Graph*g){int n=0;for(int i=0;i<g->user_count;i++)n+=g->degree[i];return n/2;}
 int graph_bfs(const Graph*g,int start,int hops,Reach **out){
     *out=NULL;if(start<0||start>=g->user_count||hops<0)return 0;

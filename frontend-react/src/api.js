@@ -29,11 +29,20 @@ export const apiPost = (path, body) =>
     body: JSON.stringify(body ?? {}),
   });
 
+export const apiDelete = (path, body) =>
+  request(path, {
+    method: 'DELETE',
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
 export const api = {
   health: () => apiGet('/api/health'),
   social: () => apiGet('/api/social'),
   addUser: (name) => apiPost('/api/social/users', { name }),
   addFriendship: (user1, user2) => apiPost('/api/social/friendships', { user1, user2 }),
+  removeFriendship: (user1, user2) => apiDelete('/api/social/friendships', { user1, user2 }),
+  removeUser: (id) => apiDelete(`/api/social/users/${id}`),
   friends: (id) => apiGet(`/api/social/users/${id}/friends`),
   within: (id, hops) => apiGet(`/api/social/users/${id}/within/${hops}`),
   connected: (a, b) => apiGet(`/api/social/users/${a}/connected/${b}`),

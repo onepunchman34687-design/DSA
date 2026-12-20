@@ -438,6 +438,34 @@ html {
   flex: 0 0 auto;
 }
 
+.social-app .remove-area {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.social-app .remove-area h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.social-app .remove-area form:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+.social-app button.danger-btn {
+  border-color: rgba(214, 92, 92, 0.6);
+  color: #ffb4b4;
+}
+.social-app button.danger-btn:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: rgba(214, 92, 92, 0.14);
+}
+
 /* Explore overrides inside FriendSpace */
 .social-app .explore-panel {
   gap: 12px;
